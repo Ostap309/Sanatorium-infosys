@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Санаторно-курортный комплекс')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="hero">
+    <h1>Санаторно-курортный комплекс</h1>
+    <p>Запись на процедуры, история болезни и назначения врачей — в одном месте.</p>
+</main>
+<footer>
+    <a th:href="@{/author}">Об авторе</a>
+</footer>
+</body>
+</html>

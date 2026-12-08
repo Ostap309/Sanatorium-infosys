@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <title th:text="${title}">ССК</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<header th:fragment="header">
+    <a th:href="@{/welcome}" class="brand">Санаторно-курортный комплекс</a>
+    <nav>
+        <a th:href="@{/welcome}">Главная</a>
+        <a th:if="${isAdmin}" th:href="@{/admin/menu}">Админ-меню</a>
+        <a th:if="${isStaff}" th:href="@{/patients}">Пациенты</a>
+        <a th:if="${isPatient}" th:href="@{|/patient/${patientId}|}">Мои процедуры</a>
+        <a th:if="${!authenticated}" th:href="@{/register}">Регистрация</a>
+        <a th:if="${!authenticated}" th:href="@{/login}">Войти</a>
+        <form th:action="@{/logout}" method="post" th:if="${authenticated}">
+            <button type="submit" class="btn">Выйти</button>
+        </form>
+    </nav>
+
+</header>
+</body>
+</html>
