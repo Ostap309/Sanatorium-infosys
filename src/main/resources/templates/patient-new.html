@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Новый пациент')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="card wide">
+    <h1>Новый пациент</h1>
+    <form th:action="@{/patients/new}" th:object="${form}" method="post">
+        <label>ФИО
+            <input type="text" th:field="*{fullName}">
+            <span class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+        </label>
+        <label>Дата рождения
+            <input type="date" th:field="*{dateOfBirth}">
+            <span class="error" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></span>
+        </label>
+        <label>Пол
+            <select th:field="*{sex}">
+                <option value="">Не указан</option>
+                <option value="M">Мужской</option>
+                <option value="F">Женский</option>
+            </select>
+        </label>
+        <label>Телефон
+            <input type="tel" th:field="*{contactPhone}">
+            <span class="error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></span>
+        </label>
+        <label>Страховой полис
+            <input type="text" th:field="*{insurancePolicy}">
+            <span class="error" th:if="${#fields.hasErrors('insurancePolicy')}" th:errors="*{insurancePolicy}"></span>
+        </label>
+        <label>Email
+            <input type="email" th:field="*{email}">
+            <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </label>
+        <label>Начальный пароль для пациента
+            <input type="text" th:field="*{password}">
+            <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </label>
+        <button type="submit" class="btn primary">Создать</button>
+        <a th:href="@{/patients}">Отмена</a>
+    </form>
+</main>
+</body>
+</html>

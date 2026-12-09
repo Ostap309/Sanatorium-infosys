@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Карточка пациента')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+    <h1 th:text="${patient.fullName}"></h1>
+    <div class="info-grid">
+        <div><span class="label">Дата рождения</span>
+            <span th:text="${#temporals.format(patient.dateOfBirth, 'dd.MM.yyyy')}"></span></div>
+        <div><span class="label">Пол</span>
+            <span th:text="${patient.sex == T(com.sanatorium.infosys.model.Sex).M ? 'Мужской' : 'Женский'}"></span></div>
+        <div><span class="label">Телефон</span>
+            <span th:text="${patient.contactPhone}"></span></div>
+        <div><span class="label">Страховой полис</span>
+            <span th:text="${patient.insurancePolicy}"></span></div>
+        <div><span class="label">Email</span>
+            <span th:text="${patient.email}"></span></div>
+    </div>
+
+    <h2>Процедуры</h2>
+    <table class="data">
+        <thead>
+        <tr><th>Процедура</th><th>Время</th><th>Кабинет</th><th>Статус</th><th>Врач</th><th>Результат</th></tr>
+        </thead>
+        <tbody>
+        <tr><td colspan="6" class="empty">Процедуры появятся в следующем уроке</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
