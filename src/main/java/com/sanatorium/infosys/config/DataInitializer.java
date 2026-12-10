@@ -1,9 +1,6 @@
 package com.sanatorium.infosys.config;
 
-import com.sanatorium.infosys.model.Employee;
-import com.sanatorium.infosys.model.Patient;
-import com.sanatorium.infosys.model.Role;
-import com.sanatorium.infosys.model.Sex;
+import com.sanatorium.infosys.model.*;
 import com.sanatorium.infosys.repository.EmployeeRepository;
 import com.sanatorium.infosys.repository.PatientRepository;
 import lombok.RequiredArgsConstructor;
@@ -62,6 +59,10 @@ public class DataInitializer {
             p.setInsurancePolicy("POL-" + String.format("%06d", 100000 + i));
             p.setEmail("patient" + (i + 1) + "@mail.ru");
             p.setPassword(encoder.encode("patient123"));
+            MedicalHistory history = new MedicalHistory();
+            history.setPatient(p);
+            p.setMedicalHistory(history);
+
             patientRepository.save(p);
         }
     }

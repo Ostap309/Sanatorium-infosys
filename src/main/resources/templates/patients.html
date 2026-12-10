@@ -1,64 +1,91 @@
-<!DOCTYPE html>
+<!doctype html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Пациенты')}"></head>
-<body>
-<header th:replace="~{fragments/layout :: header}"></header>
-<main class="page">
-    <div class="table-toolbar">
+  <head th:replace="~{fragments/layout :: head('Пациенты')}"></head>
+  <body>
+    <header th:replace="~{fragments/layout :: header}"></header>
+    <main class="page">
+      <div class="table-toolbar">
         <form th:action="@{/patients}" method="get" class="search">
-            <input type="text" name="q" th:value="${q}" placeholder="ФИО, email или полис">
-            <button type="submit" class="btn">Найти</button>
+          <input
+            type="text"
+            name="q"
+            th:value="${q}"
+            placeholder="ФИО, email или полис"
+          />
+          <button type="submit" class="btn">Найти</button>
         </form>
-        <a th:if="${isRegistrar}" th:href="@{/patients/new}" class="btn primary">Добавить пациента</a>
-    </div>
+        <a th:if="${isRegistrar}" th:href="@{/patients/new}" class="btn primary"
+          >Добавить пациента</a
+        >
+      </div>
 
-    <table class="data">
+      <table class="data">
         <thead>
-        <tr>
+          <tr>
             <th th:with="sortName='fullName'">
-                <a th:href="@{/patients(q=${q}, sort=${sortName}, dir=${sortField == sortName and dir == 'asc' ? 'desc' : 'asc'})}"
-                   th:text="${sortField == sortName ? (dir == 'asc' ? 'ФИО ▲' : 'ФИО ▼') : 'ФИО'}"></a>
+              <a
+                th:href="@{/patients(q=${q}, sort=${sortName}, dir=${sortField == sortName and dir == 'asc' ? 'desc' : 'asc'})}"
+                th:text="${sortField == sortName ? (dir == 'asc' ? 'ФИО ▲' : 'ФИО ▼') : 'ФИО'}"
+              ></a>
             </th>
             <th th:with="sortName='dateOfBirth'">
-                <a th:href="@{/patients(q=${q}, sort=${sortName}, dir=${sortField == sortName and dir == 'asc' ? 'desc' : 'asc'})}"
-                   th:text="${sortField == sortName ? (dir == 'asc' ? 'Дата рождения ▲' : 'Дата рождения ▼') : 'Дата рождения'}"></a>
+              <a
+                th:href="@{/patients(q=${q}, sort=${sortName}, dir=${sortField == sortName and dir == 'asc' ? 'desc' : 'asc'})}"
+                th:text="${sortField == sortName ? (dir == 'asc' ? 'Дата рождения ▲' : 'Дата рождения ▼') : 'Дата рождения'}"
+              ></a>
             </th>
             <th>Пол</th>
             <th>Телефон</th>
             <th th:with="sortName='insurancePolicy'">
-                <a th:href="@{/patients(q=${q}, sort=${sortName}, dir=${sortField == sortName and dir == 'asc' ? 'desc' : 'asc'})}"
-                   th:text="${sortField == sortName ? (dir == 'asc' ? 'Полис ▲' : 'Полис ▼') : 'Полис'}"></a>
+              <a
+                th:href="@{/patients(q=${q}, sort=${sortName}, dir=${sortField == sortName and dir == 'asc' ? 'desc' : 'asc'})}"
+                th:text="${sortField == sortName ? (dir == 'asc' ? 'Полис ▲' : 'Полис ▼') : 'Полис'}"
+              ></a>
             </th>
             <th th:with="sortName='email'">
-                <a th:href="@{/patients(q=${q}, sort=${sortName}, dir=${sortField == sortName and dir == 'asc' ? 'desc' : 'asc'})}"
-                   th:text="${sortField == sortName ? (dir == 'asc' ? 'Email ▲' : 'Email ▼') : 'Email'}"></a>
+              <a
+                th:href="@{/patients(q=${q}, sort=${sortName}, dir=${sortField == sortName and dir == 'asc' ? 'desc' : 'asc'})}"
+                th:text="${sortField == sortName ? (dir == 'asc' ? 'Email ▲' : 'Email ▼') : 'Email'}"
+              ></a>
             </th>
             <th></th>
-        </tr>
+          </tr>
         </thead>
         <tbody>
-        <tr th:each="p : ${patients.content}">
+          <tr th:each="p : ${patients.content}">
             <td th:text="${p.fullName}"></td>
-            <td th:text="${#temporals.format(p.dateOfBirth, 'dd.MM.yyyy')}"></td>
-            <td th:text="${p.sex == T(com.sanatorium.infosys.model.Sex).M ? 'М' : 'Ж'}"></td>
+            <td
+              th:text="${#temporals.format(p.dateOfBirth, 'dd.MM.yyyy')}"
+            ></td>
+            <td
+              th:text="${p.sex == T(com.sanatorium.infosys.model.Sex).M ? 'М' : 'Ж'}"
+            ></td>
             <td th:text="${p.contactPhone}"></td>
             <td th:text="${p.insurancePolicy}"></td>
             <td th:text="${p.email}"></td>
             <td><a th:href="@{|/patient/${p.id}|}" class="btn small">i</a></td>
-        </tr>
-        <tr th:if="${patients.isEmpty()}">
+          </tr>
+          <tr th:if="${patients.isEmpty()}">
             <td colspan="7" class="empty">Ничего не найдено</td>
-        </tr>
+          </tr>
         </tbody>
-    </table>
+      </table>
 
-    <div class="pager" th:if="${patients.totalPages > 1}">
-        <a th:if="${!patients.first}"
-           th:href="@{/patients(q=${q}, sort=${sortField}, dir=${dir}, page=${patients.number - 1})}">← Назад</a>
-        <span th:text="${patients.number + 1} + ' из ' + ${patients.totalPages}"></span>
-        <a th:if="${!patients.last}"
-           th:href="@{/patients(q=${q}, sort=${sortField}, dir=${dir}, page=${patients.number + 1})}">Вперёд →</a>
-    </div>
-</main>
-</body>
+      <div class="pager" th:if="${patients.totalPages > 1}">
+        <a
+          th:if="${!patients.first}"
+          th:href="@{/patients(q=${q}, sort=${sortField}, dir=${dir}, page=${patients.number - 1})}"
+          >← Назад</a
+        >
+        <span
+          th:text="${patients.number + 1} + ' из ' + ${patients.totalPages}"
+        ></span>
+        <a
+          th:if="${!patients.last}"
+          th:href="@{/patients(q=${q}, sort=${sortField}, dir=${dir}, page=${patients.number + 1})}"
+          >Вперёд →</a
+        >
+      </div>
+    </main>
+  </body>
 </html>

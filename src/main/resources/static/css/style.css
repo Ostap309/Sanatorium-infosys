@@ -31,7 +31,7 @@ a {
 }
 
 .page {
-  max-width: 720px;
+  max-width: 780px;
   margin: 0 auto;
   padding: 32px;
 }
@@ -165,12 +165,13 @@ table.data th a {
 
 .info-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-  margin-bottom: 24px;
-  border-radius: 8px;
-  padding: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
   background: #fff;
+  border-radius: 8px;
+  padding: 15px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .info-grid .label {
@@ -182,3 +183,93 @@ table.data th a {
 .card.wide {
   max-width: 520px;
 }
+
+.icon {
+  border: none;
+  font-size: 15px;
+  background: none;
+  cursor: pointer;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 160px 1fr 32px;
+  gap: 8px;
+  align-items: center;
+  align-content: start;
+}
+
+.field .label {
+  grid-column: 1;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.field .value {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+
+.field .icon {
+  grid-column: 3;
+}
+
+.field .icon:hover {
+  opacity: 1;
+}
+
+.inline-form {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+}
+
+.inline-form input,
+.inline-form select {
+  flex: 1;
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+#overlay.visible {
+  display: block;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 50;
+  width: 380px;
+  max-width: 90vw;
+  height: 100vh;
+  padding: 24px;
+  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.15);
+  overflow-y: auto;
+  background: #fff;
+  transition: transform 0.25s ease;
+  transform: translateX(105%);
+}
+
+.drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+[hidden] { display: none !important; }

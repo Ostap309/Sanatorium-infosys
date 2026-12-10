@@ -1,32 +1,627 @@
-<!DOCTYPE html>
+<!doctype html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Карточка пациента')}"></head>
-<body>
-<header th:replace="~{fragments/layout :: header}"></header>
-<main class="page">
-    <h1 th:text="${patient.fullName}"></h1>
-    <div class="info-grid">
-        <div><span class="label">Дата рождения</span>
-            <span th:text="${#temporals.format(patient.dateOfBirth, 'dd.MM.yyyy')}"></span></div>
-        <div><span class="label">Пол</span>
-            <span th:text="${patient.sex == T(com.sanatorium.infosys.model.Sex).M ? 'Мужской' : 'Женский'}"></span></div>
-        <div><span class="label">Телефон</span>
-            <span th:text="${patient.contactPhone}"></span></div>
-        <div><span class="label">Страховой полис</span>
-            <span th:text="${patient.insurancePolicy}"></span></div>
-        <div><span class="label">Email</span>
-            <span th:text="${patient.email}"></span></div>
-    </div>
+  <head th:replace="~{fragments/layout :: head('Карточка пациента')}"></head>
+  <body th:attr="data-base=@{/}">
+    <header th:replace="~{fragments/layout :: header}"></header>
+    <main class="page">
+      <div class="alert" th:if="${error}" th:text="${error}"></div>
 
-    <h2>Процедуры</h2>
-    <table class="data">
+      <h1 th:text="${patient.fullName}"></h1>
+
+      <!-- Данные пациента -->
+      <div class="info-grid">
+        <div class="field">
+          <span class="label">ФИО</span>
+          <span class="value" th:text="${patient.fullName}"></span>
+          <form
+            th:if="${isStaff}"
+            class="inline-form"
+            hidden
+            th:action="@{|/patient/${patient.id}/edit|}"
+            method="post"
+          >
+            <input type="hidden" name="field" value="fullName" />
+            <input name="value" th:value="${patient.fullName}" required />
+            <button class="btn small" type="submit">✓</button>
+          </form>
+          <button
+            th:if="${isStaff}"
+            type="button"
+            class="icon"
+            onclick="editField(this)"
+          >
+            ✎
+          </button>
+        </div>
+        <div class="field">
+          <span class="label">Дата рождения</span>
+          <span
+            class="value"
+            th:text="${#temporals.format(patient.dateOfBirth, 'dd.MM.yyyy')}"
+          ></span>
+          <form
+            th:if="${isStaff}"
+            class="inline-form"
+            hidden
+            th:action="@{|/patient/${patient.id}/edit|}"
+            method="post"
+          >
+            <input type="hidden" name="field" value="dateOfBirth" />
+            <input
+              type="date"
+              name="value"
+              th:value="${patient.dateOfBirth}"
+              required
+            />
+            <button class="btn small" type="submit">✓</button>
+          </form>
+          <button
+            th:if="${isStaff}"
+            type="button"
+            class="icon"
+            onclick="editField(this)"
+          >
+            ✎
+          </button>
+        </div>
+        <div class="field">
+          <span class="label">Пол</span>
+          <span
+            class="value"
+            th:text="${patient.sex == T(com.sanatorium.infosys.model.Sex).M ? 'Мужской' : 'Женский'}"
+          ></span>
+          <form
+            th:if="${isStaff}"
+            class="inline-form"
+            hidden
+            th:action="@{|/patient/${patient.id}/edit|}"
+            method="post"
+          >
+            <input type="hidden" name="field" value="sex" />
+            <select name="value">
+              <option
+                value="M"
+                th:selected="${patient.sex == T(com.sanatorium.infosys.model.Sex).M}"
+              >
+                Мужской
+              </option>
+              <option
+                value="F"
+                th:selected="${patient.sex == T(com.sanatorium.infosys.model.Sex).F}"
+              >
+                Женский
+              </option>
+            </select>
+            <button class="btn small" type="submit">✓</button>
+          </form>
+          <button
+            th:if="${isStaff}"
+            type="button"
+            class="icon"
+            onclick="editField(this)"
+          >
+            ✎
+          </button>
+        </div>
+        <div class="field">
+          <span class="label">Телефон</span>
+          <span class="value" th:text="${patient.contactPhone}"></span>
+          <form
+            th:if="${isStaff}"
+            class="inline-form"
+            hidden
+            th:action="@{|/patient/${patient.id}/edit|}"
+            method="post"
+          >
+            <input type="hidden" name="field" value="contactPhone" />
+            <input name="value" th:value="${patient.contactPhone}" />
+            <button class="btn small" type="submit">✓</button>
+          </form>
+          <button
+            th:if="${isStaff}"
+            type="button"
+            class="icon"
+            onclick="editField(this)"
+          >
+            ✎
+          </button>
+        </div>
+        <div class="field">
+          <span class="label">Страховой полис</span>
+          <span class="value" th:text="${patient.insurancePolicy}"></span>
+          <form
+            th:if="${isStaff}"
+            class="inline-form"
+            hidden
+            th:action="@{|/patient/${patient.id}/edit|}"
+            method="post"
+          >
+            <input type="hidden" name="field" value="insurancePolicy" />
+            <input
+              name="value"
+              th:value="${patient.insurancePolicy}"
+              required
+            />
+            <button class="btn small" type="submit">✓</button>
+          </form>
+          <button
+            th:if="${isStaff}"
+            type="button"
+            class="icon"
+            onclick="editField(this)"
+          >
+            ✎
+          </button>
+        </div>
+        <div class="field">
+          <span class="label">Email</span>
+          <span class="value" th:text="${patient.email}"></span>
+          <form
+            th:if="${isStaff}"
+            class="inline-form"
+            hidden
+            th:action="@{|/patient/${patient.id}/edit|}"
+            method="post"
+          >
+            <input type="hidden" name="field" value="email" />
+            <input
+              type="email"
+              name="value"
+              th:value="${patient.email}"
+              required
+            />
+            <button class="btn small" type="submit">✓</button>
+          </form>
+          <button
+            th:if="${isStaff}"
+            type="button"
+            class="icon"
+            onclick="editField(this)"
+          >
+            ✎
+          </button>
+        </div>
+      </div>
+
+      <!-- История болезни (поле в форме одно, остальные три переносятся скрытыми) -->
+      <h2>История болезни</h2>
+      <div class="info-grid">
+        <div class="field">
+          <span class="label">Группа крови</span>
+          <span
+            class="value"
+            th:text="${patient.medicalHistory.bloodType} ?: '—'"
+          ></span>
+          <form
+            th:if="${isDoctor}"
+            class="inline-form"
+            hidden
+            th:action="@{|/patient/${patient.id}/history|}"
+            method="post"
+          >
+            <input
+              name="bloodType"
+              th:value="${patient.medicalHistory.bloodType}"
+            />
+            <input
+              type="hidden"
+              name="rhFactor"
+              th:value="${patient.medicalHistory.rhFactor}"
+            />
+            <input
+              type="hidden"
+              name="chronicDiseases"
+              th:value="${patient.medicalHistory.chronicDiseases}"
+            />
+            <input
+              type="hidden"
+              name="allergy"
+              th:value="${patient.medicalHistory.allergy}"
+            />
+            <button class="btn small" type="submit">✓</button>
+          </form>
+          <button
+            th:if="${isDoctor}"
+            type="button"
+            class="icon"
+            onclick="editField(this)"
+          >
+            ✎
+          </button>
+        </div>
+        <div class="field">
+          <span class="label">Резус-фактор</span>
+          <span
+            class="value"
+            th:text="${patient.medicalHistory.rhFactor} ?: '—'"
+          ></span>
+          <form
+            th:if="${isDoctor}"
+            class="inline-form"
+            hidden
+            th:action="@{|/patient/${patient.id}/history|}"
+            method="post"
+          >
+            <input
+              name="rhFactor"
+              th:value="${patient.medicalHistory.rhFactor}"
+            />
+            <input
+              type="hidden"
+              name="bloodType"
+              th:value="${patient.medicalHistory.bloodType}"
+            />
+            <input
+              type="hidden"
+              name="chronicDiseases"
+              th:value="${patient.medicalHistory.chronicDiseases}"
+            />
+            <input
+              type="hidden"
+              name="allergy"
+              th:value="${patient.medicalHistory.allergy}"
+            />
+            <button class="btn small" type="submit">✓</button>
+          </form>
+          <button
+            th:if="${isDoctor}"
+            type="button"
+            class="icon"
+            onclick="editField(this)"
+          >
+            ✎
+          </button>
+        </div>
+        <div class="field">
+          <span class="label">Хронические заболевания</span>
+          <span
+            class="value"
+            th:text="${patient.medicalHistory.chronicDiseases} ?: '—'"
+          ></span>
+          <form
+            th:if="${isDoctor}"
+            class="inline-form"
+            hidden
+            th:action="@{|/patient/${patient.id}/history|}"
+            method="post"
+          >
+            <input
+              name="chronicDiseases"
+              th:value="${patient.medicalHistory.chronicDiseases}"
+            />
+            <input
+              type="hidden"
+              name="bloodType"
+              th:value="${patient.medicalHistory.bloodType}"
+            />
+            <input
+              type="hidden"
+              name="rhFactor"
+              th:value="${patient.medicalHistory.rhFactor}"
+            />
+            <input
+              type="hidden"
+              name="allergy"
+              th:value="${patient.medicalHistory.allergy}"
+            />
+            <button class="btn small" type="submit">✓</button>
+          </form>
+          <button
+            th:if="${isDoctor}"
+            type="button"
+            class="icon"
+            onclick="editField(this)"
+          >
+            ✎
+          </button>
+        </div>
+        <div class="field">
+          <span class="label">Аллергии</span>
+          <span
+            class="value"
+            th:text="${patient.medicalHistory.allergy} ?: '—'"
+          ></span>
+          <form
+            th:if="${isDoctor}"
+            class="inline-form"
+            hidden
+            th:action="@{|/patient/${patient.id}/history|}"
+            method="post"
+          >
+            <input
+              name="allergy"
+              th:value="${patient.medicalHistory.allergy}"
+            />
+            <input
+              type="hidden"
+              name="bloodType"
+              th:value="${patient.medicalHistory.bloodType}"
+            />
+            <input
+              type="hidden"
+              name="rhFactor"
+              th:value="${patient.medicalHistory.rhFactor}"
+            />
+            <input
+              type="hidden"
+              name="chronicDiseases"
+              th:value="${patient.medicalHistory.chronicDiseases}"
+            />
+            <button class="btn small" type="submit">✓</button>
+          </form>
+          <button
+            th:if="${isDoctor}"
+            type="button"
+            class="icon"
+            onclick="editField(this)"
+          >
+            ✎
+          </button>
+        </div>
+      </div>
+
+      <!-- Процедуры -->
+      <h2>Процедуры</h2>
+      <button
+        th:if="${isStaff}"
+        type="button"
+        class="btn primary"
+        th:attr="data-create-url=@{|/patient/${patient.id}/procedures|}"
+        onclick="openCreate(this)"
+      >
+        Назначить процедуру
+      </button>
+
+      <table class="data" style="margin-top: 12px">
         <thead>
-        <tr><th>Процедура</th><th>Время</th><th>Кабинет</th><th>Статус</th><th>Врач</th><th>Результат</th></tr>
+          <tr>
+            <th>Процедура</th>
+            <th>Начало</th>
+            <th>Окончание</th>
+            <th>Кабинет</th>
+            <th>Врач</th>
+            <th>Статус</th>
+            <th>Результат</th>
+            <th th:if="${isStaff}"></th>
+          </tr>
         </thead>
         <tbody>
-        <tr><td colspan="6" class="empty">Процедуры появятся в следующем уроке</td></tr>
+          <tr
+            th:each="p : ${procedures}"
+            th:attr="data-id=${p.id},
+                     data-type=${p.typeTitle},
+                     data-start=${p.startAtInput},
+                     data-end=${p.endAtInput},
+                     data-room=${p.room},
+                     data-doctor=${p.doctor != null ? p.doctor.id : ''}"
+          >
+            <td th:text="${p.typeTitle.title}"></td>
+            <td
+              th:text="${#temporals.format(p.startAt, 'dd.MM.yyyy HH:mm')}"
+            ></td>
+            <td
+              th:text="${#temporals.format(p.endAt, 'dd.MM.yyyy HH:mm')}"
+            ></td>
+            <td th:text="${p.room}"></td>
+            <td th:text="${p.doctor != null ? p.doctor.fullName : '—'}"></td>
+            <td th:text="${p.status.title}"></td>
+            <td th:text="${p.result}"></td>
+            <td th:if="${isStaff}" class="actions">
+              <button
+                type="button"
+                class="icon"
+                title="Редактировать"
+                th:if="${p.status.name() == 'SCHEDULED' or p.status.name() == 'IN_PROGRESS'}"
+                onclick="openEdit(this)"
+              >
+                ✎
+              </button>
+              <button
+                type="button"
+                class="icon"
+                title="Начать"
+                th:if="${isDoctor and p.status.name() == 'SCHEDULED'}"
+                onclick="submitRowForm(this, 'status', 'IN_PROGRESS')"
+              >
+                ▶
+              </button>
+              <button
+                type="button"
+                class="icon"
+                title="Завершить"
+                th:if="${isDoctor and p.status.name() == 'IN_PROGRESS'}"
+                onclick="openComplete(this)"
+              >
+                ✓
+              </button>
+              <button
+                type="button"
+                class="icon"
+                title="Отменить"
+                th:if="${p.status.name() == 'SCHEDULED' or p.status.name() == 'IN_PROGRESS'}"
+                onclick="
+                  if (confirm('Вы уверены?'))
+                    submitRowForm(this, 'status', 'CANCELLED');
+                "
+              >
+                ✕
+              </button>
+              <button
+                type="button"
+                class="icon"
+                title="Удалить"
+                th:if="${p.status.name() == 'SCHEDULED' or p.status.name() == 'IN_PROGRESS'}"
+                onclick="
+                  if (confirm('Вы уверены?'))
+                    submitRowForm(this, 'delete', null);
+                "
+              >
+                🗑
+              </button>
+
+              <!-- скрытые формы действий: токен CSRF внутри благодаря th:action -->
+              <form
+                class="row-form"
+                hidden
+                method="post"
+                th:action="@{|/procedures/${p.id}/status|}"
+              >
+                <input type="hidden" name="next" value="IN_PROGRESS" />
+              </form>
+              <form
+                class="row-form"
+                hidden
+                method="post"
+                th:action="@{|/procedures/${p.id}/status|}"
+              >
+                <input type="hidden" name="next" value="CANCELLED" />
+              </form>
+              <form
+                class="row-form"
+                hidden
+                method="post"
+                th:action="@{|/procedures/${p.id}/delete|}"
+              ></form>
+            </td>
+          </tr>
+          <tr th:if="${procedures.isEmpty()}">
+            <td colspan="8" class="empty">Процедуры не назначены</td>
+          </tr>
         </tbody>
-    </table>
-</main>
-</body>
+      </table>
+    </main>
+
+    <!-- Выезжающая панель: только сотрудникам -->
+    <div id="overlay" th:if="${isStaff}"></div>
+    <aside id="panel" class="drawer" th:if="${isStaff}">
+      <div class="drawer-head">
+        <h2 id="panel-title">Назначить процедуру</h2>
+        <button type="button" class="icon" onclick="closePanel()">✕</button>
+      </div>
+      <form
+        id="panel-form"
+        method="post"
+        th:action="@{|/patient/${patient.id}/procedures|}"
+      >
+        <label
+          >Тип процедуры
+          <select id="f-type" name="typeTitle">
+            <option
+              th:each="t : ${T(com.sanatorium.infosys.model.ProcedureType).values()}"
+              th:value="${t}"
+              th:text="${t.title}"
+            ></option>
+          </select>
+        </label>
+        <label
+          >Начало
+          <input type="datetime-local" id="f-start" name="startAt" required />
+        </label>
+        <label
+          >Окончание
+          <input type="datetime-local" id="f-end" name="endAt" required />
+        </label>
+        <label
+          >Кабинет
+          <input id="f-room" name="room" />
+        </label>
+        <label
+          >Врач
+          <select id="f-doctor" name="doctorId">
+            <option value="">Не назначен</option>
+            <option
+              th:each="d : ${doctors}"
+              th:value="${d.id}"
+              th:text="${d.fullName}"
+            ></option>
+          </select>
+        </label>
+        <label id="f-result-wrap" hidden
+          >Результат
+          <textarea id="f-result" name="result" rows="4"></textarea>
+        </label>
+        <button type="submit" class="btn primary" id="panel-submit">
+          Сохранить
+        </button>
+      </form>
+    </aside>
+
+    <script th:if="${isStaff}">
+      const panel = document.getElementById("panel");
+      const overlay = document.getElementById("overlay");
+      const form = document.getElementById("panel-form");
+      const title = document.getElementById("panel-title");
+      const resultWrap = document.getElementById("f-result-wrap");
+
+      // базовый путь из data-base на <body>, например "/sanatorium/"
+      const base = document.body.dataset.base.endsWith("/")
+        ? document.body.dataset.base.slice(0, -1)
+        : document.body.dataset.base;
+
+      function showPanel(action, heading, withResult) {
+        form.action = action;
+        title.textContent = heading;
+        resultWrap.hidden = !withResult;
+        panel.classList.add("open");
+        overlay.classList.add("visible");
+      }
+
+      function closePanel() {
+        panel.classList.remove("open");
+        overlay.classList.remove("visible");
+        form.reset();
+      }
+
+      function openCreate(btn) {
+        form.reset();
+        showPanel(btn.dataset.createUrl, "Назначить процедуру", false);
+      }
+
+      function openEdit(btn) {
+        const row = btn.closest("tr");
+        document.getElementById("f-type").value = row.dataset.type;
+        document.getElementById("f-start").value = row.dataset.start;
+        document.getElementById("f-end").value = row.dataset.end;
+        document.getElementById("f-room").value = row.dataset.room || "";
+        document.getElementById("f-doctor").value = row.dataset.doctor || "";
+        showPanel(
+          base + "/procedures/" + row.dataset.id,
+          "Редактировать процедуру",
+          false,
+        );
+      }
+
+      function openComplete(btn) {
+        const row = btn.closest("tr");
+        document.getElementById("f-result").value = "";
+        showPanel(
+          base + "/procedures/" + row.dataset.id + "/complete",
+          "Отчёт о результате",
+          true,
+        );
+      }
+
+      function editField(btn) {
+        const box = btn.closest(".field");
+        box.querySelector(".value").hidden = true;
+        box.querySelector(".inline-form").hidden = false;
+        btn.hidden = true;
+      }
+
+      // отправка скрытой формы из ячейки: kind — 'status' | 'delete', next — значение статуса
+      function submitRowForm(btn, kind, next) {
+        const cell = btn.closest(".actions");
+        const forms = cell.querySelectorAll(".row-form");
+        const f =
+          kind === "status"
+            ? Array.from(forms).find(
+                (fm) => fm.querySelector('input[name="next"]').value === next,
+              )
+            : forms[forms.length - 1];
+        f.submit();
+      }
+
+      overlay.addEventListener("click", closePanel);
+    </script>
+  </body>
 </html>

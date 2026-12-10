@@ -30,6 +30,7 @@ public class CurrentUserAdvice {
         model.addAttribute("isAdmin", roles.contains("ROLE_ADMINISTRATOR"));
         model.addAttribute("isStaff", roles.contains("ROLE_REGISTRAR") || roles.contains("ROLE_DOCTOR"));
         model.addAttribute("isRegistrar", roles.contains("ROLE_REGISTRAR"));
+        model.addAttribute("isDoctor", roles.contains("ROLE_DOCTOR"));
         model.addAttribute("isPatient", roles.contains("ROLE_PATIENT"));
         if (roles.contains("ROLE_PATIENT")) {
             patientRepository.findByEmail(auth.getName())

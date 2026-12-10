@@ -1,13 +1,17 @@
-<!DOCTYPE html>
+<!doctype html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Об авторе')}"></head>
-<body>
-<header th:replace="~{fragments/layout :: header}"></header>
-<main class="page">
-    <h1>Об авторе</h1>
-    <p>Курсовая работа «Информационная система санаторно-курортного комплекса».</p>
-    <p>Автор: Иван Иванов, группа 000. <!-- подставьте свои данные --></p>
-    <a th:href="@{/welcome}">На главную</a>
-</main>
-</body>
+  <head th:replace="~{fragments/layout :: head('Об авторе')}"></head>
+  <body>
+    <header th:replace="~{fragments/layout :: header}"></header>
+    <main class="page">
+      <h1>Об авторе</h1>
+      <p>
+        Курсовая работа «Информационная система санаторно-курортного комплекса».
+      </p>
+      <p>
+        Автор: Чеботарев Остап Русланович, группа ТРПО24-4.
+      </p>
+      <a th:href="@{/welcome}">На главную</a>
+    </main>
+  </body>
 </html>

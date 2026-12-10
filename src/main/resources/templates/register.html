@@ -1,48 +1,79 @@
-<!DOCTYPE html>
+<!doctype html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
     <title>Регистрация</title>
-    <link th:href="@{/css/style.css}" rel="stylesheet">
-</head>
-<body class="centered">
-<main class="card">
-    <h1>Регистрация пациента</h1>
-    <form th:action="@{/register}" th:object="${form}" method="post">
-        <label>ФИО
-            <input type="text" th:field="*{fullName}">
-            <span class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+  </head>
+  <body class="centered">
+    <main class="card">
+      <h1>Регистрация пациента</h1>
+      <form th:action="@{/register}" th:object="${form}" method="post">
+        <label
+          >ФИО
+          <input type="text" th:field="*{fullName}" />
+          <span
+            class="error"
+            th:if="${#fields.hasErrors('fullName')}"
+            th:errors="*{fullName}"
+          ></span>
         </label>
-        <label>Дата рождения
-            <input type="date" th:field="*{dateOfBirth}">
-            <span class="error" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></span>
+        <label
+          >Дата рождения
+          <input type="date" th:field="*{dateOfBirth}" />
+          <span
+            class="error"
+            th:if="${#fields.hasErrors('dateOfBirth')}"
+            th:errors="*{dateOfBirth}"
+          ></span>
         </label>
-        <label>Пол
-            <select th:field="*{sex}">
-                <option value="">Не указан</option>
-                <option value="M">Мужской</option>
-                <option value="F">Женский</option>
-            </select>
+        <label
+          >Пол
+          <select th:field="*{sex}">
+            <option value="">Не указан</option>
+            <option value="M">Мужской</option>
+            <option value="F">Женский</option>
+          </select>
         </label>
-        <label>Телефон
-            <input type="tel" th:field="*{contactPhone}">
-            <span class="error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></span>
+        <label
+          >Телефон
+          <input type="tel" th:field="*{contactPhone}" />
+          <span
+            class="error"
+            th:if="${#fields.hasErrors('contactPhone')}"
+            th:errors="*{contactPhone}"
+          ></span>
         </label>
-        <label>Страховой полис
-            <input type="text" th:field="*{insurancePolicy}">
-            <span class="error" th:if="${#fields.hasErrors('insurancePolicy')}" th:errors="*{insurancePolicy}"></span>
+        <label
+          >Страховой полис
+          <input type="text" th:field="*{insurancePolicy}" />
+          <span
+            class="error"
+            th:if="${#fields.hasErrors('insurancePolicy')}"
+            th:errors="*{insurancePolicy}"
+          ></span>
         </label>
-        <label>Email
-            <input type="email" th:field="*{email}">
-            <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        <label
+          >Email
+          <input type="email" th:field="*{email}" />
+          <span
+            class="error"
+            th:if="${#fields.hasErrors('email')}"
+            th:errors="*{email}"
+          ></span>
         </label>
-        <label>Пароль
-            <input type="password" th:field="*{password}">
-            <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        <label
+          >Пароль
+          <input type="password" th:field="*{password}" />
+          <span
+            class="error"
+            th:if="${#fields.hasErrors('password')}"
+            th:errors="*{password}"
+          ></span>
         </label>
         <button type="submit" class="btn primary">Зарегистрироваться</button>
-    </form>
-    <a th:href="@{/login}">Уже есть аккаунт — войти</a>
-</main>
-</body>
+      </form>
+      <a th:href="@{/login}">Уже есть аккаунт — войти</a>
+    </main>
+  </body>
 </html>
