@@ -1,0 +1,47 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Сотрудник')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="card wide">
+        <h1 th:text="${editMode} ? 'Редактирование сотрудника' : 'Новый сотрудник'"></h1>
+
+        <form
+                th:action="${editMode} ? @{/admin/employees/{id}/edit(id=${employeeId})} : @{/admin/employees/new}"
+                th:object="${form}"
+                method="post"
+        >
+            <label>ФИО
+                <input type="text" th:field="*{fullName}" />
+                <p class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+            </label>
+            <label>Email <span th:if="${editMode}" class="hint">(логин, не меняется)</span>
+                <input type="email" th:field="*{email}" th:disabled="${editMode}" />
+                <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+            </label>
+            <label>Специализация
+                <input type="text" th:field="*{specialty}" />
+            </label>
+            <label>Роль
+                <select th:field="*{role}">
+                    <option
+                            th:each="r : ${T(com.sanatorium.infosys.model.Role).values()}"
+                            th:value="${r}"
+                            th:text="${r}"
+                    ></option>
+                </select>
+                <p class="error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></p>
+            </label>
+            <label>
+                <span th:text="${editMode} ? 'Новый пароль' : 'Пароль'"></span>
+                <span th:if="${editMode}" class="hint">(пусто — не менять)</span>
+                <input type="password" th:field="*{password}" />
+                <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+            </label>
+            <button type="submit" class="btn primary">Сохранить</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

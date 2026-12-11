@@ -34,7 +34,7 @@ public class ProcedureService {
 
     public void update(Long procedureId, ProcedureDto dto) {
         Procedure existing = procedureRepository.findById(procedureId)
-                .orElseThrow(() -> new IllegalArgumentException("Процедура не найдена"));
+                .orElseThrow(() -> new NotFoundException("Процедура не найдена"));
         if (existing.getStatus() == ProcedureStatus.COMPLETED
                 || existing.getStatus() == ProcedureStatus.CANCELLED) {
             throw new IllegalArgumentException("Завершённую или отменённую процедуру нельзя редактировать");

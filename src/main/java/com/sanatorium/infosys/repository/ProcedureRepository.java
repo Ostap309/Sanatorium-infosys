@@ -1,6 +1,7 @@
 package com.sanatorium.infosys.repository;
 
 import com.sanatorium.infosys.model.Procedure;
+import com.sanatorium.infosys.model.ProcedureStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,5 +25,11 @@ public interface ProcedureRepository extends JpaRepository<Procedure, Long> {
                             @Param("startAt") LocalDateTime startAt,
                             @Param("endAt") LocalDateTime endAt,
                             @Param("excludeId") Long excludeId);
+
+    long countByStatus(ProcedureStatus status);
+
+    long countByStartAtBetween(LocalDateTime start, LocalDateTime end);
+
+    long countByStatusAndStartAtBetween(ProcedureStatus status, LocalDateTime start, LocalDateTime end);
 }
 

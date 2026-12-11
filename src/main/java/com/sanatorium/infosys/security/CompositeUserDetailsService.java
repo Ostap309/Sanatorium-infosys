@@ -30,6 +30,7 @@ public class CompositeUserDetailsService implements UserDetailsService {
         return User.withUsername(e.getEmail())
                 .password(e.getPassword())
                 .roles(e.getRole().name())
+                .disabled(!e.isActive())
                 .build();
     }
 

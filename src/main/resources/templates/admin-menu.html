@@ -1,0 +1,71 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Админ-меню')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+    <div class="alert ok" th:if="${param.created}">Сотрудник создан</div>
+    <div class="alert ok" th:if="${param.updated}">Изменения сохранены</div>
+    <div class="alert" th:if="${error}" th:text="${error}"></div>
+
+    <div class="table-toolbar">
+        <h1>Сотрудники</h1>
+        <div class="search">
+            <a th:href="@{/admin/statistic}" class="btn">Статистика</a>
+            <a th:href="@{/admin/employees/new}" class="btn primary"
+            >Добавить сотрудника</a
+            >
+        </div>
+    </div>
+
+    <table class="data">
+        <thead>
+        <tr>
+            <th>ФИО</th>
+            <th>Email</th>
+            <th>Роль</th>
+            <th>Специализация</th>
+            <th>Статус</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr
+                th:each="e : ${employees}"
+                th:classappend="${e.active} ? '' : 'inactive'"
+        >
+            <td th:text="${e.fullName}"></td>
+            <td th:text="${e.email}"></td>
+            <td th:text="${e.role}"></td>
+            <td th:text="${e.specialty}"></td>
+            <td th:text="${e.active} ? 'Активен' : 'Отключён'"></td>
+            <td class="actions">
+                <a
+                        th:href="@{/admin/employees/{id}/edit(id=${e.id})}"
+                        class="btn small"
+                >✎</a
+                >
+                <form
+                        th:unless="${e.email == #authentication.name}"
+                        th:action="@{/admin/employees/{id}/toggle(id=${e.id})}"
+                        method="post"
+                >
+                    <button
+                            type="submit"
+                            class="btn small"
+                            th:title="${e.active} ? 'Отключить' : 'Включить'"
+                            th:text="${e.active} ? '⏸' : '▶'"
+                    >
+                        ⏸</button
+                    >
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(employees)}">
+            <td colspan="6" class="empty">Сотрудников пока нет</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

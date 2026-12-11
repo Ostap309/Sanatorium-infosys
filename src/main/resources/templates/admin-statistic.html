@@ -1,0 +1,22 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Статистика')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+    <div class="table-toolbar">
+        <h1>Статистика</h1>
+        <a th:href="@{/admin/menu}" class="btn">← К сотрудникам</a>
+    </div>
+
+    <table class="data">
+        <tbody>
+        <tr th:each="entry : ${stats}">
+            <td th:text="${entry.key}"></td>
+            <td th:text="${entry.value}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

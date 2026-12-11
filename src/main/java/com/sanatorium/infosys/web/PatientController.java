@@ -35,7 +35,9 @@ public class PatientController {
     private final PatientRepository patientRepository;
 
     private final RegistrationService registrationService;
+
     private final ProcedureService procedureService;
+
     private final PatientService patientService;
 
     @GetMapping("/patients")

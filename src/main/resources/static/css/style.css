@@ -92,9 +92,11 @@ select {
   background: #e7f5ec;
 }
 
-footer {
+.footer {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
   padding: 24px;
-  text-align: center;
 }
 
 .table-toolbar {
@@ -167,12 +169,12 @@ table.data th a {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px 24px;
-  background: #fff;
-  border-radius: 8px;
-  padding: 15px;
+  box-sizing: border-box;
   width: 100%;
   min-width: 650px;
-  box-sizing: border-box;
+  border-radius: 8px;
+  padding: 15px;
+  background: #fff;
 }
 
 .info-grid .label {
@@ -195,15 +197,15 @@ table.data th a {
 .field {
   display: grid;
   grid-template-columns: 160px 1fr 32px;
-  gap: 8px;
   align-items: center;
   align-content: start;
+  gap: 8px;
 }
 
 .field .label {
   grid-column: 1;
-  font-size: 13px;
   color: #6b7280;
+  font-size: 13px;
 }
 
 .field .value {
@@ -220,8 +222,8 @@ table.data th a {
 }
 
 .inline-form {
-  grid-column: 1 / -1;
   display: flex;
+  grid-column: 1 / -1;
   gap: 6px;
 }
 
@@ -231,7 +233,25 @@ table.data th a {
 }
 
 .actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   white-space: nowrap;
+}
+
+.actions .btn.small {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  line-height: 1;
+}
+
+.actions form {
+  display: contents;
 }
 
 #overlay {
@@ -273,4 +293,16 @@ table.data th a {
   margin-bottom: 16px;
 }
 
-[hidden] { display: none !important; }
+.inactive {
+  color: #7a8794;
+  background: #fafbfc;
+}
+
+.hint {
+  color: #7a8794;
+  font-size: 12px;
+}
+
+[hidden] {
+  display: none !important;
+}
