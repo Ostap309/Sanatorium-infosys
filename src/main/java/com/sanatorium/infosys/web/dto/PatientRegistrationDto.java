@@ -1,6 +1,9 @@
 package com.sanatorium.infosys.web.dto;
 
 import com.sanatorium.infosys.model.Sex;
+import com.sanatorium.infosys.validation.EmailRule;
+import com.sanatorium.infosys.validation.FullName;
+import com.sanatorium.infosys.validation.Phone;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -10,12 +13,7 @@ import java.time.LocalDate;
 @Data
 public class PatientRegistrationDto {
 
-    @NotBlank(message = "Укажите ФИО")
-    @Size(max = 100, message = "Не более 100 символов")
-    @Pattern(
-            regexp = "^(?:[А-ЯЁ][а-яё]+|[A-Z][a-z]+)(?:[-'][А-ЯЁ][а-яё]+|[-'][A-Z][a-z]+)*(\\s(?:[А-ЯЁ][а-яё]+|[A-Z][a-z]+)(?:[-'][А-ЯЁ][а-яё]+|[-'][A-Z][a-z]+)*){1,2}$",
-            message = "ФИО должно содержать 2–3 слова (Фамилия Имя [Отчество]), каждое слово с заглавной буквы; разрешены кириллица и латиница"
-    )
+    @FullName
     private String fullName;
 
     @NotNull(message = "Укажите дату рождения")
@@ -25,19 +23,14 @@ public class PatientRegistrationDto {
 
     private Sex sex;
 
-    @NotBlank(message = "Укажите телефон")
-    @Pattern(
-            regexp = "^\\+?[0-9\\-\\s()]{7,20}$",
-            message = "Некорректный телефон"
-    )
+    @Phone
     private String contactPhone;
 
     @NotBlank(message = "Укажите номер полиса")
     @Size(max = 50)
     private String insurancePolicy;
 
-    @NotBlank(message = "Укажите email")
-    @Email(message = "Некорректный email")
+    @EmailRule
     private String email;
 
     @NotBlank(message = "Укажите пароль")

@@ -4,6 +4,7 @@ import com.sanatorium.infosys.model.MedicalHistory;
 import com.sanatorium.infosys.model.Patient;
 import com.sanatorium.infosys.model.Sex;
 import com.sanatorium.infosys.repository.PatientRepository;
+import com.sanatorium.infosys.validation.PatientRules;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -25,27 +26,14 @@ public class PatientService {
         Patient patient = patientRepository.findById(patientId)
                 .orElseThrow(() -> new IllegalArgumentException("Пациент не найден"));
         switch (field) {
-            case "fullName" -> {
-                if (value.isBlank() || value.length() > 100)
-                    throw new IllegalArgumentException("ФИО обязательно, до 100 символов");
-                patient.setFullName(value.trim());
-            }
-            case "contactPhone" -> {
-                if (value.length() > 20)
-                    throw new IllegalArgumentException("Телефон до 20 символов");
-                patient.setContactPhone(value);
-            }
-            case "insurancePolicy" -> {
-                if (value.isBlank() || value.length() > 50)
-                    throw new IllegalArgumentException("Полис обязателен, до 50 символов");
-                patient.setInsurancePolicy(value.trim());
-            }
+            case "fullName" -> patient.setFullName(PatientRules.fullName(value));
+            case "contactPhone" -> patient.setContactPhone(PatientRules.phone(value));
+            case "insurancePolicy" -> patient.setInsurancePolicy(PatientRules.policy(value));
             case "email" -> {
-                if (!value.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"))
-                    throw new IllegalArgumentException("Некорректный email");
-                if (!value.equals(patient.getEmail()) && patientRepository.existsByEmail(value))
+                String normalized = PatientRules.email(value);
+                if (!normalized.equals(patient.getEmail()) && patientRepository.existsByEmail(normalized))
                     throw new IllegalArgumentException("Email уже занят");
-                patient.setEmail(value);
+                patient.setEmail(normalized);
             }
             case "dateOfBirth" -> {
                 patient.setDateOfBirth(LocalDate.parse(value));

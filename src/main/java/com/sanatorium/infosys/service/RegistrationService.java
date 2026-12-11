@@ -2,6 +2,7 @@ package com.sanatorium.infosys.service;
 
 import com.sanatorium.infosys.model.MedicalHistory;
 import com.sanatorium.infosys.model.Patient;
+import com.sanatorium.infosys.repository.EmployeeRepository;
 import com.sanatorium.infosys.repository.PatientRepository;
 import com.sanatorium.infosys.web.dto.PatientRegistrationDto;
 import lombok.RequiredArgsConstructor;
@@ -13,10 +14,11 @@ import org.springframework.stereotype.Service;
 public class RegistrationService {
 
     private final PatientRepository patientRepository;
+    private final EmployeeRepository employeeRepository;
     private final PasswordEncoder passwordEncoder;
 
     public void registerPatient(PatientRegistrationDto dto) {
-        if (patientRepository.existsByEmail(dto.getEmail())) {
+        if (patientRepository.existsByEmail(dto.getEmail()) || employeeRepository.existsByEmail(dto.getEmail())) {
             throw new IllegalArgumentException("Этот email уже зарегистрирован");
         }
         Patient patient = new Patient();
