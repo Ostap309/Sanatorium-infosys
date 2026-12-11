@@ -1,5 +1,6 @@
 package com.sanatorium.infosys.web;
 
+import com.sanatorium.infosys.exception.DuplicateEmailException;
 import com.sanatorium.infosys.model.Patient;
 import com.sanatorium.infosys.model.ProcedureStatus;
 import com.sanatorium.infosys.repository.PatientRepository;
@@ -72,7 +73,7 @@ public class PatientController {
         }
         try {
             registrationService.registerPatient(form);
-        } catch (IllegalArgumentException e) {
+        } catch (DuplicateEmailException e) {
             binding.rejectValue("email", "duplicate", e.getMessage());
             return "patient-new";
         }
@@ -82,7 +83,7 @@ public class PatientController {
     @GetMapping("/patient/{id}")
     @PreAuthorize("hasAnyRole('REGISTRAR','DOCTOR','ADMINISTRATOR') or @patientAccess.canView(#id, authentication)")
     public String card(@PathVariable Long id, Model model) {
-        Patient patient = patientRepository.findById(id).orElseThrow();
+        Patient patient = patientService.getPatient(id);
         model.addAttribute("patient", patient);
         model.addAttribute("procedures", procedureService.patientProcedures(id));
         model.addAttribute("doctors", procedureService.doctors());
@@ -92,12 +93,8 @@ public class PatientController {
     @PostMapping("/patient/{id}/edit")
     @PreAuthorize("hasAnyRole('REGISTRAR','DOCTOR')")
     public String editField(@PathVariable Long id, @RequestParam String field,
-                            @RequestParam String value, RedirectAttributes ra) {
-        try {
-            patientService.updateField(id, field, value);
-        } catch (IllegalArgumentException e) {
-            ra.addFlashAttribute("error", e.getMessage());
-        }
+                            @RequestParam String value) {
+        patientService.updateField(id, field, value);
         return "redirect:/patient/" + id;
     }
 
@@ -115,26 +112,23 @@ public class PatientController {
     @PreAuthorize("hasAnyRole('REGISTRAR','DOCTOR')")
     public String createProcedure(@PathVariable Long id, @Valid ProcedureDto dto,
                                   BindingResult binding, RedirectAttributes ra) {
-        if (!binding.hasErrors()) {
-            try {
-                procedureService.create(id, dto);
-            } catch (IllegalArgumentException e) {
-                ra.addFlashAttribute("error", e.getMessage());
-            }
+        if (binding.hasErrors()) {
+            ra.addFlashAttribute("error", "Проверьте заполнение полей");
+        } else {
+            procedureService.create(id, dto);
         }
         return "redirect:/patient/" + id;
     }
+
 
     @PostMapping("/procedures/{id}")
     @PreAuthorize("hasAnyRole('REGISTRAR','DOCTOR')")
     public String updateProcedure(@PathVariable Long id, @Valid ProcedureDto dto,
                                   BindingResult binding, RedirectAttributes ra) {
-        if (!binding.hasErrors()) {
-            try {
-                procedureService.update(id, dto);
-            } catch (IllegalArgumentException e) {
-                ra.addFlashAttribute("error", e.getMessage());
-            }
+        if (binding.hasErrors()) {
+            ra.addFlashAttribute("error", "Проверьте заполнение полей");
+        } else {
+            procedureService.update(id, dto);
         }
         return "redirect:/patient/" + procedureService.patientIdOf(id);
     }
@@ -142,48 +136,29 @@ public class PatientController {
     @PostMapping("/procedures/{id}/status")
     @PreAuthorize("hasAnyRole('REGISTRAR','DOCTOR')")
     public String changeStatus(@PathVariable Long id, @RequestParam ProcedureStatus next,
-                               Authentication auth, RedirectAttributes ra) {
+                               Authentication auth) {
         boolean isDoctor = auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_DOCTOR"));
-        try {
-            Long patientId = procedureService.patientIdOf(id);
-            if (!isDoctor && next != ProcedureStatus.CANCELLED) {
-                ra.addFlashAttribute("error", "Переводить в работу и завершать процедуры может только врач");
-                return "redirect:/patient/" + patientId;
-            }
-            procedureService.changeStatus(id, next);
-            return "redirect:/patient/" + patientId;
-        } catch (IllegalArgumentException e) {
-            ra.addFlashAttribute("error", e.getMessage());
-            return "redirect:/patient/" + procedureService.patientIdOf(id);
-        }
+        Long patientId = procedureService.patientIdOf(id);
+        procedureService.changeStatus(id, next, isDoctor);
+        return "redirect:/patient/" + patientId;
     }
 
 
     @PostMapping("/procedures/{id}/complete")
     @PreAuthorize("hasRole('DOCTOR')")
-    public String complete(@PathVariable Long id, @RequestParam String result,
-                           RedirectAttributes ra) {
-        try {
-            procedureService.complete(id, result);
-            return "redirect:/patient/" + procedureService.patientIdOf(id);
-        } catch (IllegalArgumentException e) {
-            ra.addFlashAttribute("error", e.getMessage());
-            return "redirect:/patient/" + procedureService.patientIdOf(id);
-        }
+    public String complete(@PathVariable Long id, @RequestParam String result) {
+        Long patientId = procedureService.patientIdOf(id);
+        procedureService.complete(id, result);
+        return "redirect:/patient/" + patientId;
     }
 
     @PostMapping("/procedures/{id}/delete")
     @PreAuthorize("hasAnyRole('REGISTRAR','DOCTOR')")
     public String deleteProcedure(@PathVariable Long id, RedirectAttributes ra) {
-        try {
-            Long patientId = procedureService.patientIdOf(id);
-            procedureService.delete(id);
-            return "redirect:/patient/" + patientId;
-        } catch (IllegalArgumentException e) {
-            ra.addFlashAttribute("error", e.getMessage());
-            return "redirect:/patients";
-        }
+        Long patientId = procedureService.patientIdOf(id);
+        procedureService.delete(id);
+        return "redirect:/patient/" + patientId;
     }
 }
 

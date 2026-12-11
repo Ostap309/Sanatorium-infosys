@@ -1,5 +1,6 @@
 package com.sanatorium.infosys.service;
 
+import com.sanatorium.infosys.exception.NotFoundException;
 import com.sanatorium.infosys.model.*;
 import com.sanatorium.infosys.repository.EmployeeRepository;
 import com.sanatorium.infosys.repository.PatientRepository;
@@ -50,7 +51,7 @@ public class ProcedureService {
         }
 
         Patient patient = patientRepository.findById(patientId)
-                .orElseThrow(() -> new IllegalArgumentException("Пациент не найден"));
+                .orElseThrow(() -> new NotFoundException("Пациент не найден"));
 
         Employee doctor = null;
         if (dto.getDoctorId() != null) {
@@ -79,9 +80,12 @@ public class ProcedureService {
         procedureRepository.save(procedure);
     }
 
-    public void changeStatus(Long procedureId, ProcedureStatus next) {
+    public void changeStatus(Long procedureId, ProcedureStatus next, boolean isDoctor) {
         Procedure procedure = procedureRepository.findById(procedureId)
-                .orElseThrow(() -> new IllegalArgumentException("Процедура не найдена"));
+                .orElseThrow(() -> new NotFoundException("Процедура не найдена"));
+        if (!isDoctor && next != ProcedureStatus.CANCELLED) {
+            throw new IllegalArgumentException("Переводить в работу и завершать процедуры может только врач");
+        }
         ProcedureStatus current = procedure.getStatus();
         boolean allowed =
                 (current == ProcedureStatus.SCHEDULED && next == ProcedureStatus.IN_PROGRESS)
@@ -97,7 +101,7 @@ public class ProcedureService {
 
     public void complete(Long procedureId, String result) {
         Procedure procedure = procedureRepository.findById(procedureId)
-                .orElseThrow(() -> new IllegalArgumentException("Процедура не найдена"));
+                .orElseThrow(() -> new NotFoundException("Процедура не найдена"));
         if (procedure.getStatus() != ProcedureStatus.IN_PROGRESS) {
             throw new IllegalArgumentException("Завершить можно только процедуру в прогрессе");
         }
@@ -116,7 +120,7 @@ public class ProcedureService {
     public Long patientIdOf(Long procedureId) {
         return procedureRepository.findById(procedureId)
                 .map(p -> p.getPatient().getId())
-                .orElseThrow(() -> new IllegalArgumentException("Процедура не найдена"));
+                .orElseThrow(() -> new NotFoundException("Процедура не найдена"));
     }
 }
 

@@ -1,5 +1,7 @@
 package com.sanatorium.infosys.service;
 
+import com.sanatorium.infosys.exception.DuplicateEmailException;
+import com.sanatorium.infosys.exception.NotFoundException;
 import com.sanatorium.infosys.model.MedicalHistory;
 import com.sanatorium.infosys.model.Patient;
 import com.sanatorium.infosys.model.Sex;
@@ -23,8 +25,7 @@ public class PatientService {
         if (!EDITABLE.contains(field)) {
             throw new IllegalArgumentException("Недопустимое поле");
         }
-        Patient patient = patientRepository.findById(patientId)
-                .orElseThrow(() -> new IllegalArgumentException("Пациент не найден"));
+        Patient patient = getPatient(patientId);
         switch (field) {
             case "fullName" -> patient.setFullName(PatientRules.fullName(value));
             case "contactPhone" -> patient.setContactPhone(PatientRules.phone(value));
@@ -32,7 +33,7 @@ public class PatientService {
             case "email" -> {
                 String normalized = PatientRules.email(value);
                 if (!normalized.equals(patient.getEmail()) && patientRepository.existsByEmail(normalized))
-                    throw new IllegalArgumentException("Email уже занят");
+                    throw new DuplicateEmailException("Этот Email уже зарегистрирован");
                 patient.setEmail(normalized);
             }
             case "dateOfBirth" -> {
@@ -48,13 +49,17 @@ public class PatientService {
 
     public void updateHistory(Long patientId, String bloodType, String rhFactor,
                               String chronicDiseases, String allergy) {
-        MedicalHistory history = patientRepository.findById(patientId)
-                .orElseThrow(() -> new IllegalArgumentException("Пациент не найден"))
+        MedicalHistory history = getPatient(patientId)
                 .getMedicalHistory();
         history.setBloodType(bloodType);
         history.setRhFactor(rhFactor);
         history.setChronicDiseases(chronicDiseases);
         history.setAllergy(allergy);
+    }
+
+    public Patient getPatient(Long id) {
+        return patientRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Пациент не найден"));
     }
 
 }

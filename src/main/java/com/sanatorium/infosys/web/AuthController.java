@@ -1,5 +1,6 @@
 package com.sanatorium.infosys.web;
 
+import com.sanatorium.infosys.exception.DuplicateEmailException;
 import com.sanatorium.infosys.service.RegistrationService;
 import com.sanatorium.infosys.web.dto.PatientRegistrationDto;
 import jakarta.validation.Valid;
@@ -36,7 +37,7 @@ public class AuthController {
         }
         try {
             registrationService.registerPatient(form);
-        } catch (IllegalArgumentException e) {
+        } catch (DuplicateEmailException e) {
             binding.rejectValue("email", "duplicate", e.getMessage());
             return "register";
         }
