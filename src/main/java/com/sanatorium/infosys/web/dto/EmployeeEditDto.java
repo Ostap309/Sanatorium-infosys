@@ -23,7 +23,6 @@ public class EmployeeEditDto {
     @NotNull(message = "Выберите роль")
     private Role role;
 
-    // Пустой пароль = оставить прежний; непустой — не короче 8 символов
-    @Pattern(regexp = "^$|.{8,}", message = "Пароль должен быть от 8 символов")
+    @Size(min = 8, max = 100, message = "Пароль должен быть от 8 символов")
     private String password;
 }
