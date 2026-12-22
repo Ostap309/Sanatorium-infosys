@@ -23,7 +23,7 @@ public class DataInitializer {
     ApplicationRunner seedData() {
         return args -> {
             if (employeeRepository.count() > 0 || patientRepository.count() > 0) {
-                return; // база уже заполнена — не дублируем
+                return;
             }
             createAdmin();
             createRegistrar();
