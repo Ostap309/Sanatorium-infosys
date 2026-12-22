@@ -190,7 +190,7 @@
           <span class="label">Группа крови</span>
           <span
             class="value"
-            th:text="${patient.medicalHistory.bloodType} ?: '—'"
+            th:text="${patient.medicalHistory?.bloodType} ?: '—'"
           ></span>
           <form
             th:if="${isDoctor}"
@@ -201,22 +201,22 @@
           >
             <input
               name="bloodType"
-              th:value="${patient.medicalHistory.bloodType}"
+              th:value="${patient.medicalHistory?.bloodType}"
             />
             <input
               type="hidden"
               name="rhFactor"
-              th:value="${patient.medicalHistory.rhFactor}"
+              th:value="${patient.medicalHistory?.rhFactor}"
             />
             <input
               type="hidden"
               name="chronicDiseases"
-              th:value="${patient.medicalHistory.chronicDiseases}"
+              th:value="${patient.medicalHistory?.chronicDiseases}"
             />
             <input
               type="hidden"
               name="allergy"
-              th:value="${patient.medicalHistory.allergy}"
+              th:value="${patient.medicalHistory?.allergy}"
             />
             <button class="btn small" type="submit">✓</button>
           </form>
@@ -233,7 +233,7 @@
           <span class="label">Резус-фактор</span>
           <span
             class="value"
-            th:text="${patient.medicalHistory.rhFactor} ?: '—'"
+            th:text="${patient.medicalHistory?.rhFactor} ?: '—'"
           ></span>
           <form
             th:if="${isDoctor}"
@@ -244,22 +244,22 @@
           >
             <input
               name="rhFactor"
-              th:value="${patient.medicalHistory.rhFactor}"
+              th:value="${patient.medicalHistory?.rhFactor}"
             />
             <input
               type="hidden"
               name="bloodType"
-              th:value="${patient.medicalHistory.bloodType}"
+              th:value="${patient.medicalHistory?.bloodType}"
             />
             <input
               type="hidden"
               name="chronicDiseases"
-              th:value="${patient.medicalHistory.chronicDiseases}"
+              th:value="${patient.medicalHistory?.chronicDiseases}"
             />
             <input
               type="hidden"
               name="allergy"
-              th:value="${patient.medicalHistory.allergy}"
+              th:value="${patient.medicalHistory?.allergy}"
             />
             <button class="btn small" type="submit">✓</button>
           </form>
@@ -276,7 +276,7 @@
           <span class="label">Хронические заболевания</span>
           <span
             class="value"
-            th:text="${patient.medicalHistory.chronicDiseases} ?: '—'"
+            th:text="${patient.medicalHistory?.chronicDiseases} ?: '—'"
           ></span>
           <form
             th:if="${isDoctor}"
@@ -287,22 +287,22 @@
           >
             <input
               name="chronicDiseases"
-              th:value="${patient.medicalHistory.chronicDiseases}"
+              th:value="${patient.medicalHistory?.chronicDiseases}"
             />
             <input
               type="hidden"
               name="bloodType"
-              th:value="${patient.medicalHistory.bloodType}"
+              th:value="${patient.medicalHistory?.bloodType}"
             />
             <input
               type="hidden"
               name="rhFactor"
-              th:value="${patient.medicalHistory.rhFactor}"
+              th:value="${patient.medicalHistory?.rhFactor}"
             />
             <input
               type="hidden"
               name="allergy"
-              th:value="${patient.medicalHistory.allergy}"
+              th:value="${patient.medicalHistory?.allergy}"
             />
             <button class="btn small" type="submit">✓</button>
           </form>
@@ -319,7 +319,7 @@
           <span class="label">Аллергии</span>
           <span
             class="value"
-            th:text="${patient.medicalHistory.allergy} ?: '—'"
+            th:text="${patient.medicalHistory?.allergy} ?: '—'"
           ></span>
           <form
             th:if="${isDoctor}"
@@ -330,22 +330,22 @@
           >
             <input
               name="allergy"
-              th:value="${patient.medicalHistory.allergy}"
+              th:value="${patient.medicalHistory?.allergy}"
             />
             <input
               type="hidden"
               name="bloodType"
-              th:value="${patient.medicalHistory.bloodType}"
+              th:value="${patient.medicalHistory?.bloodType}"
             />
             <input
               type="hidden"
               name="rhFactor"
-              th:value="${patient.medicalHistory.rhFactor}"
+              th:value="${patient.medicalHistory?.rhFactor}"
             />
             <input
               type="hidden"
               name="chronicDiseases"
-              th:value="${patient.medicalHistory.chronicDiseases}"
+              th:value="${patient.medicalHistory?.chronicDiseases}"
             />
             <button class="btn small" type="submit">✓</button>
           </form>
@@ -503,6 +503,7 @@
         method="post"
         th:action="@{|/patient/${patient.id}/procedures|}"
       >
+        <div id="f-procedure-fields">
         <label
           >Тип процедуры
           <select id="f-type" name="typeTitle">
@@ -536,6 +537,7 @@
             ></option>
           </select>
         </label>
+        </div>
         <label id="f-result-wrap" hidden
           >Результат
           <textarea id="f-result" name="result" rows="4"></textarea>
@@ -552,16 +554,18 @@
       const form = document.getElementById("panel-form");
       const title = document.getElementById("panel-title");
       const resultWrap = document.getElementById("f-result-wrap");
+      const procFields = document.getElementById("f-procedure-fields");
 
       // базовый путь из data-base на <body>, например "/sanatorium/"
       const base = document.body.dataset.base.endsWith("/")
         ? document.body.dataset.base.slice(0, -1)
         : document.body.dataset.base;
 
-      function showPanel(action, heading, withResult) {
+      function showPanel(action, heading, mode) {
         form.action = action;
         title.textContent = heading;
-        resultWrap.hidden = !withResult;
+        procFields.hidden = mode === "complete";
+        resultWrap.hidden = mode !== "complete";
         panel.classList.add("open");
         overlay.classList.add("visible");
       }
@@ -574,7 +578,7 @@
 
       function openCreate(btn) {
         form.reset();
-        showPanel(btn.dataset.createUrl, "Назначить процедуру", false);
+        showPanel(btn.dataset.createUrl, "Назначить процедуру", "edit");
       }
 
       function openEdit(btn) {
@@ -587,17 +591,17 @@
         showPanel(
           base + "/procedures/" + row.dataset.id,
           "Редактировать процедуру",
-          false,
+          "edit"
         );
       }
 
       function openComplete(btn) {
         const row = btn.closest("tr");
-        document.getElementById("f-result").value = "";
+        form.reset();
         showPanel(
           base + "/procedures/" + row.dataset.id + "/complete",
           "Отчёт о результате",
-          true,
+          "complete"
         );
       }
 

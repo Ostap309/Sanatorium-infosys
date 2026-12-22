@@ -21,6 +21,7 @@ public class PatientRegistrationDto {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dateOfBirth;
 
+    @NotNull(message = "Укажите пол")
     private Sex sex;
 
     @Phone

@@ -7,6 +7,7 @@ import com.sanatorium.infosys.model.Patient;
 import com.sanatorium.infosys.model.Sex;
 import com.sanatorium.infosys.repository.PatientRepository;
 import com.sanatorium.infosys.validation.PatientRules;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -47,14 +48,21 @@ public class PatientService {
         patientRepository.save(patient);
     }
 
+    @Transactional
     public void updateHistory(Long patientId, String bloodType, String rhFactor,
                               String chronicDiseases, String allergy) {
-        MedicalHistory history = getPatient(patientId)
-                .getMedicalHistory();
+        Patient patient = getPatient(patientId);
+        MedicalHistory history = patient.getMedicalHistory();
+        if (history == null) {
+            history = new MedicalHistory();
+            history.setPatient(patient);
+            patient.setMedicalHistory(history);
+        }
         history.setBloodType(bloodType);
         history.setRhFactor(rhFactor);
         history.setChronicDiseases(chronicDiseases);
         history.setAllergy(allergy);
+        patientRepository.save(patient);
     }
 
     public Patient getPatient(Long id) {

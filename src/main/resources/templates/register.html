@@ -34,6 +34,7 @@
             <option value="M">Мужской</option>
             <option value="F">Женский</option>
           </select>
+          <span class="error" th:if="${#fields.hasErrors('sex')}" th:errors="*{sex}"></span>
         </label>
         <label
           >Телефон
