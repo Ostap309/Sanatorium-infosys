@@ -564,10 +564,14 @@
       function showPanel(action, heading, mode) {
         form.action = action;
         title.textContent = heading;
-        procFields.hidden = mode === "complete";
-        resultWrap.hidden = mode !== "complete";
-        panel.classList.add("open");
-        overlay.classList.add("visible");
+        const hideProc = mode === "complete";
+        procFields.hidden = hideProc;
+        procFields.querySelectorAll("[required]").forEach((el) => {
+        el.required = !hideProc;
+        });
+  resultWrap.hidden = mode !== "complete";
+  panel.classList.add("open");
+  overlay.classList.add("visible");
       }
 
       function closePanel() {

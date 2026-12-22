@@ -46,4 +46,3 @@ public class GlobalExceptionHandler {
         return (referer != null && !referer.isBlank()) ? referer : "/patients";
     }
 }
-
